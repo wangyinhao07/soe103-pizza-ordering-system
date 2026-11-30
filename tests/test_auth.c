@@ -275,8 +275,14 @@ static void test_change_password_ui(void)
     free(shop);
 }
 
+static void clean_manager_fixture(void)
+{
+    remove("tests/tmp_manager.txt");
+}
+
 int main(void)
 {
+    atexit(clean_manager_fixture);
     printf("=== test_auth ===\n");
     test_manager_check();
     test_customer_check();

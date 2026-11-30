@@ -44,7 +44,9 @@
 #define MENU_FILE       "data/menu.txt"
 #define CUSTOMER_FILE   "data/customers.txt"
 #define ORDER_FILE      "data/orders.txt"
+#ifndef MANAGER_FILE
 #define MANAGER_FILE    "data/manager.txt"
+#endif
 #define FIELD_SEP       '|'
 
 typedef long Money;     /* amount in fen */

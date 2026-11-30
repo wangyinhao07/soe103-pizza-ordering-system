@@ -301,7 +301,6 @@ int change_manager_password_ui(ShopData *shop)
         snprintf(shop->manager.password, PASSWORD_LEN, "%.*s",
                  PASSWORD_LEN - 1, newPwd);
 
-        /* Member E implements the real write. The stub still returns. */
         if (save_manager(&shop->manager, MANAGER_FILE) != ST_OK) {
             printf("Warning: password changed for this session "
                    "but was not saved.\n");

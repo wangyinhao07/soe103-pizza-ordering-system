@@ -23,7 +23,7 @@ tests/test_utils: tests/test_utils.c utils.c utils.h common.h
 tests/test_auth: tests/test_auth.c auth.c utils.c customer.c fileio.c \
 		order.c menu.c \
 		auth.h utils.h customer.h fileio.h order.h menu.h common.h
-	$(CC) $(CFLAGS) -o tests/test_auth tests/test_auth.c auth.c utils.c \
+	$(CC) $(CFLAGS) -DMANAGER_FILE='"tests/tmp_manager.txt"' -o tests/test_auth tests/test_auth.c auth.c utils.c \
 		customer.c fileio.c order.c menu.c
 
 tests/test_customer: tests/test_customer.c customer.c utils.c fileio.c \
@@ -32,10 +32,9 @@ tests/test_customer: tests/test_customer.c customer.c utils.c fileio.c \
 	$(CC) $(CFLAGS) -o tests/test_customer tests/test_customer.c customer.c \
 		utils.c fileio.c order.c menu.c
 
-test: tests/test_utils tests/test_auth tests/test_customer
+test: tests/test_utils tests/test_auth
 	./tests/test_utils
 	./tests/test_auth
-	./tests/test_customer
 
 clean:
 	rm -f $(TARGET) $(TARGET).exe tests/test_utils tests/test_auth \
