@@ -5,7 +5,6 @@
  * Description : Constants, return codes and core data structures of the
  *               Pizza Ordering System. All money is stored as an integer
  *               number of fen (1 yuan = 100 fen) to avoid float rounding.
- * Version     : 0.1 (design draft, 2026-11-10)
  */
 #ifndef COMMON_H
 #define COMMON_H
@@ -42,9 +41,13 @@
 
 /* ---------- Data files ---------- */
 #define MENU_FILE       "data/menu.txt"
+#ifndef CUSTOMER_FILE
 #define CUSTOMER_FILE   "data/customers.txt"
+#endif
 #define ORDER_FILE      "data/orders.txt"
+#ifndef MANAGER_FILE
 #define MANAGER_FILE    "data/manager.txt"
+#endif
 #define FIELD_SEP       '|'
 
 typedef long Money;     /* amount in fen */

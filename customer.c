@@ -161,8 +161,7 @@ static int next_account_number(const ShopData *shop)
 static int save_customer_file(const ShopData *shop)
 {
     if (save_customers(shop, CUSTOMER_FILE) != ST_OK) {
-        printf("Warning: the change is kept for this session only; "
-               "it could not be saved to %s.\n", CUSTOMER_FILE);
+        printf("Change cancelled because it could not be saved to %s.\n", CUSTOMER_FILE);
         return ST_ERR_FILE;
     }
     return ST_OK;
@@ -696,6 +695,7 @@ static int create_account_ui(ShopData *shop, const char *title)
         break;
     }
 
+    int previousNext = shop->nextAccountNo;
     rc = customer_add(shop, name, phone, password);
     if (rc == ST_ERR_DUP) {
         printf("  ! That phone number is already in use.\n");
@@ -710,13 +710,18 @@ static int create_account_ui(ShopData *shop, const char *title)
         return rc;
     }
 
+    if (save_customer_file(shop) != ST_OK) {
+        shop->customerCount--;
+        shop->nextAccountNo = previousNext;
+        return ST_ERR_FILE;
+    }
+
     printf("\nAccount created.\n");
     printf("  Account number : %d\n", rc);
     printf("  Name           : %s\n",
            shop->customers[customer_find(shop, rc)].name);
     printf("Keep the account number: you need it to log in.\n");
 
-    save_customer_file(shop);
     return rc;
 }
 
@@ -834,14 +839,18 @@ void customer_deposit_ui(ShopData *shop, int custIndex)
         return;
     }
 
+    Customer previous = *c;
     if (customer_deposit(c, amount) != ST_OK) {
         printf("  ! The deposit was not accepted.\n");
         return;
     }
 
+    if (save_customer_file(shop) != ST_OK) {
+        *c = previous;
+        return;
+    }
     format_money(c->balance, after, sizeof after);
     printf("Deposit successful. New balance: %s\n", after);
-    save_customer_file(shop);
 }
 
 /*
@@ -929,6 +938,7 @@ static void change_own_phone(ShopData *shop, int custIndex)
         return;
     }
 
+    Customer previous = *c;
     rc = customer_update(shop, c->accountNo, NULL, phone);
     if (rc == ST_ERR_DUP) {
         printf("  ! That phone number belongs to another account.\n");
@@ -939,8 +949,11 @@ static void change_own_phone(ShopData *shop, int custIndex)
         return;
     }
 
+    if (save_customer_file(shop) != ST_OK) {
+        *c = previous;
+        return;
+    }
     printf("Phone number updated. New phone: %s\n", c->phone);
-    save_customer_file(shop);
 }
 
 /*
@@ -1035,12 +1048,16 @@ static void change_own_password(ShopData *shop, int custIndex)
         break;
     }
 
+    Customer previous = *c;
     if (customer_set_password(shop, c->accountNo, password) != ST_OK) {
         printf("  ! The password was not changed.\n");
         return;
     }
+    if (save_customer_file(shop) != ST_OK) {
+        *c = previous;
+        return;
+    }
     printf("Password changed.\n");
-    save_customer_file(shop);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1185,6 +1202,7 @@ static void manage_edit(ShopData *shop)
         return;
     }
 
+    Customer previous = shop->customers[index];
     rc = customer_update(shop, shop->customers[index].accountNo,
                          newName, newPhone);
     if (rc == ST_ERR_DUP) {
@@ -1196,9 +1214,12 @@ static void manage_edit(ShopData *shop)
         return;
     }
 
+    if (save_customer_file(shop) != ST_OK) {
+        shop->customers[index] = previous;
+        return;
+    }
     printf("\nCustomer updated.\n");
     customer_print(&shop->customers[index]);
-    save_customer_file(shop);
 }
 
 /* Reset the password of one account without knowing the old one. */
@@ -1256,14 +1277,18 @@ static void manage_reset_password(ShopData *shop)
         break;
     }
 
+    Customer previous = shop->customers[index];
     if (customer_set_password(shop, shop->customers[index].accountNo,
                               password) != ST_OK) {
         printf("  ! The password was not changed.\n");
         return;
     }
+    if (save_customer_file(shop) != ST_OK) {
+        shop->customers[index] = previous;
+        return;
+    }
     printf("Password changed for account %d.\n",
            shop->customers[index].accountNo);
-    save_customer_file(shop);
 }
 
 /* Soft delete one account, after showing it and asking for confirmation.
@@ -1296,12 +1321,16 @@ static void manage_remove(ShopData *shop)
         return;
     }
 
+    Customer previous = *c;
     if (customer_remove(shop, c->accountNo) != ST_OK) {
         printf("  ! The account was not removed.\n");
         return;
     }
+    if (save_customer_file(shop) != ST_OK) {
+        *c = previous;
+        return;
+    }
     printf("Account %d removed.\n", c->accountNo);
-    save_customer_file(shop);
 }
 
 /* Search by account number, or by part of the name / phone number.
